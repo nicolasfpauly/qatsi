@@ -8,6 +8,10 @@ A chord sequencer for the original OP-1. Play a chord with one key, turn it into
 
 ![Six QATSI views rendered from the plugin drawing code](QATSI.png)
 
+## 0.4.1 beta · KeyVel
+
+With Hundekraft’s KeyVel enabled, play the same chord softly and then firmly. The notes follow your touch across Main, Strum and Prog. Picking patterns keep their accents, and HOLD remembers the strength of your last strike until you trigger a new chord. USB MIDI and keyboards with KeyVel switched off retain the previous dynamics.
+
 ## Try it
 
 1. Start the sequencer clock. On **Main**, play a key to hear the default major seventh chord.
@@ -23,7 +27,7 @@ The audio demo uses a synthetic plucked sound driven by QATSI events. Listen for
 
 Press blue to cycle Main → Strum → Prog → Main. Main and Strum both edit the chord without Shift. Hold Shift for Voicing on Main or timing and articulation on Strum. Prog always edits its right-hand controls and has an independent tonic. The selected progression is shared with Step.
 
-Blue page changes leave the music running. An unfinished Listen recording ends on page change. Red click changes Free, Degree or Step and stops playback.
+Blue page changes leave the music running. Listen remembers keyboard notes only. It cannot record audio. Changing pages ends an unfinished chord capture. Red click changes Free, Degree or Step and stops playback.
 
 White resets the focused controls and stops playback. Free returns to Fmaj7, Degree to C major, Step to its first step with default tonic, inversion and bass. Shift + white on Main resets Voicing and returns to Free. Shift + white on Strum clears strum settings and Hold. On Prog, white returns to C, Royal, first step, ONCE and 2 bars.
 
@@ -65,9 +69,9 @@ The two guitar patterns use the two lowest and two highest pitches for larger ch
 
 ## Installation and compatibility
 
-Version 0.4.0 targets the original OP-1 with Hundekraft Kennel. Transfer `qatsi.knl` as a sequencer plugin using a compatible [Workshop](https://hundekraft.github.io/op1-workshop/) or Kennel transfer tool. The download contains no firmware. Back up your instrument before testing.
+Version 0.4.1 targets the original OP-1 with Hundekraft Kennel. Transfer `qatsi.knl` as a sequencer plugin using a compatible [Workshop](https://hundekraft.github.io/op1-workshop/) or Kennel transfer tool. The download contains no firmware. Back up your instrument before testing.
 
-Built with the 3.3.2 SDK and Blackfin GCC 13.3.0. Packaging and host tests pass. This build has yet to be verified on hardware or with 3.4 beta 17.
+Built with the 3.3.2 SDK and Blackfin GCC 13.3.0. Packaging and host tests pass. KeyVel response was tested on an original OP-1. The Kennel core must export `op1_key_velocity`, even if KeyVel is switched off.
 
 ## Scope
 Last-key priority. Six voices maximum including extra bass notes, so dense voicings may limit the bass setting. The two-octave display folds distant notes into range and shows the chord before auto leading. Four scales, simplified leading and borrowed chords, 69 factory progressions. Listen is temporary and recognises a subset of root-position chords. Unrecognised shapes keep their intervals with a simplified label. No user bank or persistent storage. No drum processing.

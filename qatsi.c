@@ -1,7 +1,9 @@
-/* QATSI 0.4.0. GPL-3.0-or-later with OP-1 permission.
+/* QATSI 0.4.1. GPL-3.0-or-later with OP-1 permission.
    Sequencer ABI and player layout adapted from Hundekraft c64arp / peal. */
 #include "op1_feature_seq.h"
 #include "op1_synth.h"
+#include "op1_keyvel.h"
+#include "impact.h"
 
 #define MODE() (*(volatile int *)0x01DE4C40==1)
 static int cm_on(int pitch,int key,int velocity){return op1_seq_note_on_quantized(0,pitch,key,velocity);}
@@ -13,7 +15,9 @@ static int down(void *p,int k){
  if(MODE()||(unsigned)k>=24)return 0;
  int slot=*(volatile int *)0xFF8016D4&7;
  int oct=((const int *)0x01DFE4E0)[slot];
- return noteDown(k,op1_seq_key_note(0,k,oct,caller));
+ if(bypass)return 0;
+ int v=readImpact(k,OP1_SEQ_MIDI_CALLER(caller),op1_key_velocity.fn);
+ return strikeKey(k,op1_seq_key_note(0,k,oct,caller),v);
 }
 static int up(void *p,int k){(void)p;noteUp(k);return 1;}
 static int nop(void *p){(void)p;return 0;}

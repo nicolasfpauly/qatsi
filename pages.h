@@ -3,13 +3,14 @@ static int page,more,stepMode,preset=3,step,started,rule,colour,leading;
 static int progTonic;
 static int direction,speed,human,contour,listen,bypass,learn[6],nlearn;
 static int keyNow=-1,inputNow=53,ids[6],sounding[6],active,held[24],order[24],depth;
+static int impact=100,heldImpact[24];
 static int queued,age,prior=-1;
 static unsigned rng=17;
 static unsigned rnd(void){rng=rng*1664525u+1013904223u;return rng>>16;}
 #include "patterns.h"
 static int pending[MAX_HITS],delay[MAX_HITS],velocity[MAX_HITS];
 enum {ONCE,LOOP,HOLD};
-typedef struct {int bank,tonic,slot,key,mode;} Phrase;
+typedef struct {int bank,tonic,slot,key,mode,attack;} Phrase;
 static Phrase liveProg,armed;
 static int playing,waiting,progMode,rate=3,beatTick,elapsed,browsing;
 static const int periods[]={96,192,384,768,1536};
@@ -64,7 +65,8 @@ static void emit(int note,int vel){
  if(active>=6||(unsigned)note>127)return;
  for(int i=0;i<active;i++)if(sounding[i]==note)return;
  sounding[active]=note;
- int id=cm_on(note,keyNow,vel);
+ int scaled=(vel*impact+50)/100;
+ int id=cm_on(note,keyNow,scaled<1?1:scaled>127?127:scaled);
  if(id>=0)ids[active++]=id;
 }
 static void pluck(int note,int vel){
@@ -156,6 +158,7 @@ static void removeKey(int k){
 /* A queued selection owns its snapshot. Browsing cannot rewrite the next beat. */
 static void playPhrase(void){
  if(!waiting&&!browsing&&preset==liveProg.bank&&progTonic==liveProg.tonic)step=liveProg.slot;
+ impact=liveProg.attack;
  play(liveProg.key,inputNow);
 }
 static void launch(void){
@@ -171,18 +174,19 @@ static void advance(void){
  }
  if(!changed||wasRunning)advanceNotes();
 }
-static int requestPhrase(int k){
+static int requestPhrase(int k,int attack){
  if(playing&&liveProg.mode==HOLD&&liveProg.key==k&&!waiting&&!browsing){stopAll();return 1;}
  if(progMode==ONCE&&started&&!browsing)step=(step+1)%songs[preset][1];
- armed=(Phrase){preset,progTonic,step,k,progMode};browsing=0;
+ armed=(Phrase){preset,progTonic,step,k,progMode,attack};browsing=0;
  if(keyNow>=0&&beatTick){waiting=1;}
  else{beatTick=0;launch();}
  return 1;
 }
-static int noteDown(int k,int pitch){
+static int strikeKey(int k,int pitch,int attack){
  if((unsigned)k>=24||bypass)return 0;
  removeKey(k);
- if(page==2)return requestPhrase(k);
+ if(page==2)return requestPhrase(k,attack);
+ impact=heldImpact[k]=attack;
  if(playing||waiting){playing=waiting=started=0;depth=0;keyNow=-1;}
  if(keyNow<0&&!running)beatTick=0;
  if(listen==1){
@@ -211,7 +215,7 @@ static void noteUp(int k){
  }
  if(listen==1){if(!depth){silence();listen=nlearn?2:0;inputNow=60;}return;}
  if(k!=keyNow||cfg.hold==HOLD)return;
- if(!depth||stepMode)silence();else{int prev=order[depth-1];play(prev,held[prev]);}
+ if(!depth||stepMode)silence();else{int prev=order[depth-1];impact=heldImpact[prev];play(prev,held[prev]);}
 }
 static int residual[2][4];
 static void turn(int mode,int knob,int delta,int shift){

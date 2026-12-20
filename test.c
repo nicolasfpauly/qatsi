@@ -4,13 +4,47 @@
 #include <stdlib.h>
 #include <string.h>
 #define OP1_HOST
-static int trace,when;
+#include "impact.h"
+static int trace,when,lastVel[128],latest;
 static int live[128],on,off;
-static int cm_on(int n,int key,int vel){assert(vel>0&&vel<=127);assert(key>=0&&key<24);if(n<0||n>127)return -1;if(live[n]){fprintf(stderr,"duplicate pitch %d on call %d\n",n,on);abort();}if(trace)printf("%d %d %d\n",when,n,vel);live[n]=1;on++;return 256+n;}
+static int cm_on(int n,int key,int vel){assert(vel>0&&vel<=127);assert(key>=0&&key<24);if(n<0||n>127)return -1;if(live[n]){fprintf(stderr,"duplicate pitch %d on call %d\n",n,on);abort();}if(trace)printf("%d %d %d\n",when,n,vel);latest=lastVel[n]=vel;live[n]=1;on++;return 256+n;}
 static void cm_off(int id){assert(id>=256&&id<384&&live[id-256]);live[id-256]=0;off++;}
 #include "engine.h"
 #include "screen.h"
+static int noteDown(int k,int pitch){return strikeKey(k,pitch,100);}
+static int calls,fakeVel;
+static int sensor(int k,int base){assert(k==7&&base==127);calls++;return fakeVel;}
+static void dynamics(void){
+ assert(readImpact(7,0,NULL)==100&&readImpact(7,1,sensor)==100&&!calls);
+ assert(readImpact(7,0,sensor)==100);
+ for(fakeVel=1;fakeVel<=127;fakeVel++){
+  strikeKey(7,60,readImpact(7,0,sensor));
+  assert(active==4&&lastVel[60]==fakeVel&&lastVel[64]==fakeVel&&lastVel[67]==fakeVel&&lastVel[71]==fakeVel);
+  noteUp(7);
+ }
+ assert(calls==128);
+ strikeKey(7,60,25);strikeKey(9,62,112);assert(latest==112);noteUp(9);assert(latest==25);panic();
+ listen=1;strikeKey(7,60,21);strikeKey(11,64,80);assert(lastVel[60]==21&&lastVel[64]==80);panic();
+ listen=nlearn=0;direction=P_GLASS;speed=5;
+ strikeKey(7,60,50);assert(latest==54);
+ for(int t=0;t<24;t++)advance();
+ assert(latest==42);panic();
+ cfg.hold=HOLD;strikeKey(7,60,50);noteUp(7);assert(latest==54);
+ for(int t=0;t<24;t++)advance();
+ assert(latest==42);strikeKey(9,62,100);
+ for(int t=0;t<24;t++)advance();
+ assert(latest==83);panic();
+ direction=0;speed=0;cfg.hold=ONCE;progMode=HOLD;page=2;rate=0;
+ strikeKey(7,60,23);noteUp(7);advance();strikeKey(9,62,104);noteUp(9);
+ assert(waiting&&latest==23);
+ for(int t=1;t<96;t++)advance();
+ assert(latest==104&&!waiting&&playing);
+ for(int t=0;t<96;t++)advance();
+ assert(latest==104);panic();assert(on==off);
+ puts("KeyVel: all 127 levels, key priority, Listen, Strum, HOLD and queued Prog passed");
+}
 int main(int argc,char **argv){
+ if(argc>1&&!strcmp(argv[1],"impact")){dynamics();return 0;}
  if(argc>1&&!strcmp(argv[1],"music")){
   int keys[]={60,64,65,67,69,65,62,67,60};
   colour=3;cfg=(Config){.degree=1,.ext=3,.bass=1};

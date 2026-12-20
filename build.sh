@@ -10,4 +10,5 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cc -I"$sdk/synth_sdk" -Wno-unknown-pragmas -O1 -fsanitize=address,undefined test.c -o "$tmp/test"
 "$tmp/test"
+"$tmp/test" impact
 if [ "${DEMO:-0}" = 1 ]; then "$py" demo.py "$tmp/test" QATSI.wav; fi

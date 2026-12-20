@@ -3,7 +3,7 @@
   "kind": "feature",
   "symbol": "FEATURE_qatsi",
   "author": "Nicolas Franck Pauly",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "loadable": true,
   "sequencer": true,
   "sources": [
