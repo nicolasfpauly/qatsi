@@ -1,0 +1,17 @@
+{
+  "name": "qatsi",
+  "kind": "feature",
+  "symbol": "FEATURE_qatsi",
+  "author": "Nicolas Franck Pauly",
+  "version": "0.4.0",
+  "loadable": true,
+  "sequencer": true,
+  "sources": [
+    "qatsi.c"
+  ],
+  "claims": [],
+  "screen": {
+    "svg": "qatsi.svg",
+    "symbol": "SCREEN_qatsi"
+  }
+}
